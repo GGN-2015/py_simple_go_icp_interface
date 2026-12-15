@@ -46,7 +46,13 @@ def go_icp_match_raw(
         distTransExpandFactor: float = 2.000000,
         distTransSize: int = 300,
         force_recompile: bool = False,
-        print_output=False
+        print_output=False,
+        *,
+        MSEThresh: float = 0.000010,
+        transMinX: float = -0.100000,
+        transMinY: float = -0.100000,
+        transMinZ: float = -0.100000,
+        transWidth: float = 0.200000
 ) -> tuple[_RotationMatrix, _TranslationVector]:
 
     if random_downsample is None:
@@ -86,13 +92,6 @@ def go_icp_match_raw(
 
         save_point_cloud_txt(ref_norm, model_txt)
         save_point_cloud_txt(mov_norm, data_txt)
-
-        # Can not change these parameters
-        MSEThresh: float = 0.000010
-        transMinX: float = -0.100000
-        transMinY: float = -0.100000
-        transMinZ: float = -0.100000
-        transWidth: float = 0.200000
 
         save_config_txt(
             MSEThresh,
@@ -148,7 +147,13 @@ def go_icp_match(
         distTransSize: int = 300,
         force_recompile: bool = False,
         print_output=True,
-        n_threads=3
+        n_threads=3,
+        *,
+        MSEThresh: float = 0.000010,
+        transMinX: float = -0.100000,
+        transMinY: float = -0.100000,
+        transMinZ: float = -0.100000,
+        transWidth: float = 0.200000
 ) -> tuple[_RotationMatrix, _TranslationVector]:
     """
     Multi-threaded robust GO-ICP matching:
@@ -186,7 +191,12 @@ def go_icp_match(
                 distTransExpandFactor=distTransExpandFactor,
                 distTransSize=distTransSize,
                 force_recompile=False,
-                print_output=False
+                print_output=False,
+                MSEThresh=MSEThresh,
+                transMinX=transMinX,
+                transMinY=transMinY,
+                transMinZ=transMinZ,
+                transWidth=transWidth
             )
             # Compute robust q3 score
             transformed = apply_transform(moving_pts, R, t)
