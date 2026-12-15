@@ -16,7 +16,7 @@ rotWidth=6.2832
 transMinX=-0.5
 # Smallest translation value along dimension Y of translation cube
 transMinY=-0.5
-# Smallest translation value along dimension Z of translation cube (radians)
+# Smallest translation value along dimension Z of translation cube
 transMinZ=-0.5
 # Side length of each dimension of translation cube
 transWidth=1.0
