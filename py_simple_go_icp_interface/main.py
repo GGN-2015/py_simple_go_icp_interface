@@ -111,20 +111,24 @@ def go_icp_match_raw(
         if ret != 0:
             raise RuntimeError("Go-ICP runtime error")
 
-        r_mat = []
-        t_vec = []
-        with open(output_txt, "r") as fpin:
+        output_rows = []
+        with open(output_txt, "r", encoding="utf-8") as fpin:
             for line in fpin:
                 line = line.strip()
-                if not line:
-                    continue
-                if len(r_mat) < 3:
-                    r_mat.append(list(map(float, line.split())))
-                else:
-                    t_vec.append(list(map(float, line.split())))
+                if line:
+                    output_rows.append(list(map(float, line.split())))
 
-        R_norm = np.array(r_mat, dtype=np.float32)
-        t_norm = np.array(t_vec, dtype=np.float32).reshape(3, 1)
+        if len(output_rows) < 5 or len(output_rows[0]) != 1:
+            raise ValueError("Unexpected Go-ICP output: missing timing line")
+        if any(len(row) != 3 for row in output_rows[1:4]):
+            raise ValueError("Unexpected Go-ICP output: invalid rotation matrix")
+
+        t_values = [value for row in output_rows[4:] for value in row]
+        if len(t_values) != 3:
+            raise ValueError("Unexpected Go-ICP output: invalid translation vector")
+
+        R_norm = np.array(output_rows[1:4], dtype=np.float64)
+        t_norm = np.array(t_values, dtype=np.float64).reshape(3, 1)
 
         t_ori = scale * t_norm + (np.eye(3) - R_norm) @ center.reshape(3, 1)
         R_ori = R_norm
